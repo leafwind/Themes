@@ -43,4 +43,14 @@ echo ">>> fix 4: 設定 posts_per_page"
 sed -i '' 's/"posts_per_page": [0-9]*/"posts_per_page": 20/' \
     "$DAWN_DIR/package.json"
 
+# ── fix 5: 橫式縮圖框比例 2:1 → 3:2（精選文章輪播、標籤頁頭圖共用）
+echo ">>> fix 5: 橫式縮圖框改 3:2"
+# deploy-theme.sh 不會重跑 build，所以編譯後的 screen.css 也要一起改
+if ! grep -q '客製：橫式縮圖框' "$DAWN_DIR/assets/css/misc/utils.css"; then
+    sed -i '' '/\.u-placeholder\.horizontal::before {/,/}/s|    padding-bottom: 50%;|    /* 客製：橫式縮圖框固定為 3:2（原 2:1）。精選文章輪播與標籤頁頭圖共用 */\
+    padding-bottom: 66.666%;|' "$DAWN_DIR/assets/css/misc/utils.css"
+fi
+sed -i '' 's/\.u-placeholder\.horizontal:before{padding-bottom:50%}/.u-placeholder.horizontal:before{padding-bottom:66.666%}/' \
+    "$DAWN_DIR/assets/built/screen.css"
+
 echo ">>> 完成"
