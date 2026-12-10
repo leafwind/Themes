@@ -53,4 +53,24 @@ fi
 sed -i '' 's/\.u-placeholder\.horizontal:before{padding-bottom:50%}/.u-placeholder.horizontal:before{padding-bottom:66.666%}/' \
     "$DAWN_DIR/assets/built/screen.css"
 
+# ── fix 6: 碎念、書摘、語錄（內部標籤 #notes、#books、#quotes，routes.yaml 在 ghost-ops/config）
+# 不出現在延伸閱讀和作者頁（首頁靠 routes.yaml 排除）。上游的檔案只動 post.hbs、related-posts.hbs、
+# author.hbs 各一行。
+echo ">>> fix 6: 碎念、書摘、語錄不出現在延伸閱讀、作者頁"
+
+# 延伸閱讀：一般文章不推碎念／書摘／語錄；這三種自己的頁面不顯示延伸閱讀
+sed -i '' 's|filter="tags:\[{{post.tags}}\]+id:-{{post.id}}"|filter="tags:[{{post.tags}}]+id:-{{post.id}}+tag:-[hash-notes,hash-books,hash-quotes]"|' \
+    "$DAWN_DIR/partials/related-posts.hbs"
+# 判斷有沒有套過要看這一行本身：上面單篇那段也有 #notes,#books，用它判斷會誤以為套過了
+if ! grep -q '"related-posts" post=this' "$DAWN_DIR/post.hbs"; then
+    sed -i '' 's|        {{> "related-posts"}}|        {{#post}}{{#has tag="#notes,#books,#quotes"}}{{else}}{{> "related-posts" post=this}}{{/has}}{{/post}}|' \
+        "$DAWN_DIR/post.hbs"
+fi
+
+# 作者頁的列表也不放（分頁數會照全部文章算，差幾篇沒關係）
+if ! grep -q '#notes,#books' "$DAWN_DIR/author.hbs"; then
+    sed -i '' '/<div class="post-feed gh-feed gh-canvas">/,/<\/div>/s|            {{> "loop"}}|            {{#has tag="#notes,#books,#quotes"}}{{else}}{{> "loop"}}{{/has}}|' \
+        "$DAWN_DIR/author.hbs"
+fi
+
 echo ">>> 完成"

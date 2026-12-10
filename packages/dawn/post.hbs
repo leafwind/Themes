@@ -7,7 +7,7 @@
     {{/post}}
 
     {{#if @custom.show_related_posts}}
-        {{> "related-posts"}}
+        {{#post}}{{#has tag="#notes,#books,#quotes"}}{{else}}{{> "related-posts" post=this}}{{/has}}{{/post}}
     {{/if}}
 
     {{#post}}

@@ -85,7 +85,7 @@
 
     <div class="post-feed gh-feed gh-canvas">
         {{#foreach posts}}
-            {{> "loop"}}
+            {{#has tag="#notes,#books,#quotes"}}{{else}}{{> "loop"}}{{/has}}
         {{/foreach}}
     </div>
 
