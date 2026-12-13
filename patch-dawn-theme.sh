@@ -7,8 +7,8 @@
 # 什麼時候跑:
 #   - 追上游後 merge / rebase 卡衝突(通常是 content.hbs,上游常重構那塊):
 #     對衝突檔 git checkout --theirs 取上游版,再跑這支把客製化套回新結構。
-#   - 客製化被改壞:git reset --hard upstream/main 後跑這支回到乾淨狀態。reset 會連這支一起
-#     拿掉,先 git checkout origin/main -- patch-dawn-theme.sh
+#   - 客製化被改壞:git reset --hard upstream/main 後跑這支回到乾淨狀態。reset 會連這支和
+#     midori-dawn/(fix 6 複製進 dawn 的新檔案)一起拿掉,先 git checkout origin/main -- patch-dawn-theme.sh midori-dawn
 #
 # 跑完 git diff upstream/main --stat 應只剩客製化 + 這支腳本。接著 commit、push,
 # 再到 VPS 用 ghost-ops 的 deploy-theme.sh 部署。
@@ -53,10 +53,21 @@ fi
 sed -i '' 's/\.u-placeholder\.horizontal:before{padding-bottom:50%}/.u-placeholder.horizontal:before{padding-bottom:66.666%}/' \
     "$DAWN_DIR/assets/built/screen.css"
 
-# ── fix 6: 碎念、書摘、語錄（內部標籤 #notes、#books、#quotes，routes.yaml 在 ghost-ops/config）
-# 不出現在延伸閱讀和作者頁（首頁靠 routes.yaml 排除）。上游的檔案只動 post.hbs、related-posts.hbs、
-# author.hbs 各一行。
-echo ">>> fix 6: 碎念、書摘、語錄不出現在延伸閱讀、作者頁"
+# ── fix 6: 碎念、書摘、語錄（routes.yaml 在 ghost-ops/config）
+# 長相照 midori-ios（2026-12-13 起網站和 app 一致）：碎念是推特樣式的時間線（notes.hbs），書摘、語錄的
+# 列表是 app 的列（sections.hbs），單篇碎念是大頭貼加時間、不畫標題（partials/midori-note.hbs），單篇書摘、
+# 語錄的日期標題、分隔線、引用和出處有自己的樣式。新檔案都在 repo 根目錄的 midori-dawn/，這裡整包複製
+# 進 dawn，上游的檔案只動 post.hbs、related-posts.hbs、author.hbs 各一行。樣式和行為在
+# midori-dawn/assets/midori/（不經過 build）。三種都不出現在延伸閱讀和作者頁（首頁靠 routes.yaml 排除）。
+echo ">>> fix 6: 碎念、書摘、語錄的模板（midori-dawn/），延伸閱讀、作者頁排除"
+cp -R ./midori-dawn/. "$DAWN_DIR/"
+
+# 單篇碎念用 midori-note，不用 content；這三種的單篇載入 sections.css／js
+if ! grep -q 'midori-note' "$DAWN_DIR/post.hbs"; then
+    sed -i '' 's|        {{> "content" width="wide"}}|        {{#has tag="#notes"}}{{> "midori-note"}}{{else}}{{> "content" width="wide"}}{{/has}}\
+        {{#has tag="#notes,#books,#quotes"}}<link rel="stylesheet" href="{{asset "midori/sections.css"}}"><script src="{{asset "midori/sections.js"}}" defer></script>{{/has}}|' \
+        "$DAWN_DIR/post.hbs"
+fi
 
 # 延伸閱讀：一般文章不推碎念／書摘／語錄；這三種自己的頁面不顯示延伸閱讀
 sed -i '' 's|filter="tags:\[{{post.tags}}\]+id:-{{post.id}}"|filter="tags:[{{post.tags}}]+id:-{{post.id}}+tag:-[hash-notes,hash-books,hash-quotes]"|' \

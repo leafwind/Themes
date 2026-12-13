@@ -1,0 +1,101 @@
+/*
+ * 碎念、書摘、語錄（notes.hbs、sections.hbs、partials/midori-note.hbs、post.hbs 的書摘和語錄）。
+ * 照 midori-ios 的畫面調的，數字對照 app 的 pt。不經過主題的 build（deploy-theme.sh 不跑 build），
+ * 所以是一支普通的 CSS，用 {{asset}} 引入。顏色用 dawn 的變數，深色模式跟著主題。
+ */
+
+/* ── 碎念的時間線（NotesTab.swift 的 NoteEntryView） */
+.mi-timeline { max-width: 600px; margin: 0 auto; padding: 0 16px; }
+.mi-note {
+    display: flex; gap: 10px; padding: 12px 0 6px;
+    border-bottom: 1px solid var(--light-gray-color); cursor: pointer;
+}
+.mi-avatar {
+    flex: none; width: 40px; height: 40px; border-radius: 50%; object-fit: cover;
+    background: var(--lighter-gray-color);
+}
+.mi-note-main { flex: 1; min-width: 0; }
+.mi-note-head {
+    display: flex; gap: 4px; align-items: center; font-size: 1.5rem;
+    white-space: nowrap; overflow: hidden;
+}
+.mi-note-name { font-weight: 700; }
+.mi-note-time, .mi-note-time a { color: var(--secondary-text-color); }
+.mi-note-text.gh-content { margin-top: 4px; font-size: 1.7rem; line-height: 1.5; }
+.mi-note-text.gh-content > * + * { margin-top: 0.6em; }
+/* 6 行：sections.js 加上這個 class，再量有沒有被截掉（和 app 一樣量出來的） */
+.mi-note-text.mi-clamp {
+    display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 6; overflow: hidden;
+}
+.mi-note-more { display: inline-block; margin-top: 4px; font-size: 1.5rem; color: var(--brand-color); }
+.mi-note-more[hidden] { display: none; }
+
+/* 照片：一張寬圖、兩張並排、三張以上兩欄兩列（第三張一張的話佔一整列），超過四張第四格標 +N。整組 16:10 */
+.mi-note-images {
+    display: grid; gap: 2px; margin-top: 8px; aspect-ratio: 16 / 10;
+    border-radius: 14px; overflow: hidden; border: 0.5px solid var(--light-gray-color);
+}
+.mi-note-images[hidden] { display: none; }
+.mi-note-images[data-count="2"] { grid-template-columns: 1fr 1fr; }
+.mi-note-images[data-count="3"], .mi-note-images[data-count="4"] { grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr; }
+.mi-note-images[data-count="3"] > :nth-child(3) { grid-column: 1 / -1; }
+.mi-note-images > * { position: relative; min-height: 0; }
+.mi-note-images img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.mi-note-images .mi-more-images {
+    position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+    background: rgba(0, 0, 0, 0.4); color: #fff; font-size: 2.2rem; font-weight: 600;
+}
+
+/* 分享（收藏只在 app） */
+.mi-note-actions { display: flex; justify-content: flex-end; }
+.mi-share {
+    display: flex; align-items: center; justify-content: center; min-width: 32px; min-height: 36px;
+    padding: 0; border: 0; background: none; color: var(--secondary-text-color); cursor: pointer;
+}
+.mi-share svg { width: 18px; height: 18px; }
+.mi-share[data-copied]::after { content: "已複製連結"; margin-left: 6px; font-size: 1.3rem; }
+
+/* ── 單篇碎念（SectionPostView.swift 的 EntryBody） */
+.mi-note-head-single { gap: 8px; padding-top: 24px; }
+.mi-note-head-single .mi-avatar { width: 32px; height: 32px; }
+.mi-note-single .single-content { margin-top: 16px; }
+
+/* ── 書摘、語錄的列表（ReaderView.swift 的 PostRow） */
+.mi-rows { max-width: 720px; margin: 0 auto; padding: 0 16px; }
+.mi-row {
+    display: flex; gap: 14px; align-items: flex-start; padding: 16px 0;
+    border-bottom: 1px solid var(--light-gray-color); color: inherit;
+}
+.mi-row:hover { opacity: 1; }
+.mi-row-text { flex: 1; min-width: 0; }
+.mi-row-title { margin: 0; font-size: 1.8rem; font-weight: 700; line-height: 1.35; }
+.mi-row-excerpt {
+    margin: 4px 0 0; font-size: 1.5rem; line-height: 1.45; color: var(--secondary-text-color);
+    display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden;
+}
+.mi-row-date { margin-top: 6px; font-size: 1.3rem; color: var(--secondary-text-color); }
+.mi-row-thumb { flex: none; width: 76px; height: 76px; border-radius: 8px; object-fit: cover; }
+
+/* ── 單篇書摘、語錄（內文的結構是 midori-ios 的 Core/Composer.swift 定的：書摘每則是 H2 日期、
+ *    同一天的則中間一條分隔線、摘錄是引用、接著斜體「— 頁數」、想法；語錄每則是引用、斜體「— 出處」、想法）
+ *    和 app 一樣只放書名（人名）和摘要，不放日期、閱讀時間、標籤。 */
+.tag-hash-books .single-meta, .tag-hash-quotes .single-meta { display: none; }
+.tag-hash-books .gh-content > h2 {
+    margin-top: 3.2rem; font-size: 1.3rem; font-weight: 600; letter-spacing: 0.02em;
+    color: var(--secondary-text-color);
+}
+.tag-hash-books .gh-content > h2 + * { margin-top: 0.8rem; }
+.tag-hash-books .gh-content > hr, .tag-hash-quotes .gh-content > hr {
+    margin: 2.4rem 0; border: 0; border-top: 1px solid var(--light-gray-color);
+}
+.tag-hash-books .gh-content > blockquote:not(.kg-blockquote-alt),
+.tag-hash-quotes .gh-content > blockquote:not(.kg-blockquote-alt) {
+    margin-left: 0; padding-left: 14px; border-left: 3px solid var(--brand-color);
+    font-style: normal;
+}
+/* 引用後面那行「— 頁數」「— 出處」 */
+.tag-hash-books .gh-content > blockquote + p:has(> em:only-child),
+.tag-hash-quotes .gh-content > blockquote + p:has(> em:only-child) {
+    margin-top: 0.6rem; font-size: 1.5rem; color: var(--secondary-text-color);
+}
+.tag-hash-quotes .gh-content > blockquote:not(:first-child) { margin-top: 3.2rem; }

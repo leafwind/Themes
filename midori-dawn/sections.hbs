@@ -1,0 +1,27 @@
+{{!< default}}
+{{!--
+    書摘（/books/）、語錄（/quotes/）的列表（ghost-ops 的 config/routes.yaml 的 template: sections）。
+    照 midori-ios 的列（ReaderView.swift 的 PostRow）：書名（人名）、摘要兩行（書摘是後台填的「作者：…」）、
+    日期，右邊縮圖。沒有特色圖片就用內文第一張圖（sections.js 從 <template> 裡拿，不會先載入內文的圖）。
+--}}
+<link rel="stylesheet" href="{{asset "midori/sections.css"}}">
+<main class="site-main">
+    <div class="mi-rows">
+        {{#foreach posts}}
+            <a class="mi-row {{post_class}}" href="{{url}}">
+                <div class="mi-row-text">
+                    <h2 class="mi-row-title">{{title}}</h2>
+                    <p class="mi-row-excerpt">{{excerpt characters="160"}}</p>
+                    <div class="mi-row-date">{{date published_at format="YYYY-MM-DD"}}</div>
+                </div>
+                {{#if feature_image}}
+                    <img class="mi-row-thumb" src="{{feature_image}}" alt="" loading="lazy">
+                {{else}}
+                    <template class="mi-row-content">{{content}}</template>
+                {{/if}}
+            </a>
+        {{/foreach}}
+    </div>
+    {{pagination}}
+</main>
+<script src="{{asset "midori/sections.js"}}" defer></script>

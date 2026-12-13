@@ -1,0 +1,16 @@
+{{!--
+    單篇碎念（post.hbs 在 #notes 時用這個，不用 content.hbs）。照 midori-ios 的單篇（SectionPostView.swift）：
+    大頭貼、名字、時間，下面是全文。碎念沒有標題（標題是內文開頭自動產生的，畫出來會重複）。
+    留言照舊由 post.hbs 接在後面。
+--}}
+<article class="single mi-note-single {{post_class}}">
+    <div class="gh-canvas">
+        <div class="mi-note-head mi-note-head-single">
+            {{#primary_author}}{{> "midori-avatar"}}<span class="mi-note-name">{{name}}</span>{{/primary_author}}
+            <span class="mi-note-time">· <time datetime="{{date published_at format="YYYY-MM-DDTHH:mm:ssZ"}}" data-mi-time="absolute">{{date published_at format="YYYY/M/D HH:mm"}}</time></span>
+        </div>
+    </div>
+    <div class="single-content gh-content gh-canvas">
+        {{content}}
+    </div>
+</article>

@@ -3,7 +3,8 @@
 <main class="site-main">
 
     {{#post}}
-        {{> "content" width="wide"}}
+        {{#has tag="#notes"}}{{> "midori-note"}}{{else}}{{> "content" width="wide"}}{{/has}}
+        {{#has tag="#notes,#books,#quotes"}}<link rel="stylesheet" href="{{asset "midori/sections.css"}}"><script src="{{asset "midori/sections.js"}}" defer></script>{{/has}}
     {{/post}}
 
     {{#if @custom.show_related_posts}}
