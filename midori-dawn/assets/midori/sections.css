@@ -1,8 +1,38 @@
 /*
- * 碎念、書摘、語錄（notes.hbs、sections.hbs、partials/midori-note.hbs、post.hbs 的書摘和語錄）。
+ * 碎念、書摘、語錄（notes.hbs、books.hbs、quotes.hbs、partials/midori-tabs.hbs、midori-rows.hbs、
+ * midori-note.hbs、post.hbs 的書摘和語錄）。
  * 照 midori-ios 的畫面調的，數字對照 app 的 pt。不經過主題的 build（deploy-theme.sh 不跑 build），
  * 所以是一支普通的 CSS，用 {{asset}} 引入。顏色用 dawn 的變數，深色模式跟著主題。
  */
+
+/* ── 三頁上方的切換（partials/midori-tabs.hbs）：midori-ios 碎念分頁的 segmented picker。
+ * 軌道是淡灰，選中的那格浮起來；深色時選中的要比軌道亮，所以自己定兩個變數，跟著 dawn 的深色規則換 */
+:root { --mi-tab-track: var(--lighter-gray-color); --mi-tab-thumb: var(--white-color); }
+.theme-dark:root { --mi-tab-thumb: var(--light-gray-color); }
+@media (prefers-color-scheme: dark) {
+    html:not(.theme-light):root { --mi-tab-thumb: var(--light-gray-color); }
+}
+.mi-tabs {
+    display: flex; width: fit-content; margin: 0 auto 28px; padding: 3px;
+    border-radius: 12px; background: var(--mi-tab-track);
+}
+.mi-tab {
+    min-width: 104px; padding: 8px 24px; border-radius: 9px; text-align: center;
+    font-size: 1.7rem; font-weight: 600; line-height: 1.4; color: var(--secondary-text-color);
+}
+.mi-tab:hover { opacity: 1; color: var(--primary-text-color); }
+.mi-tab[aria-current="page"] {
+    background: var(--mi-tab-thumb); font-weight: 700; color: var(--primary-text-color);
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12), 0 1px 1px rgba(0, 0, 0, 0.04);
+}
+/* dawn 在內容上下各留 6rem（手機 3rem），tab 離 header 太遠。這三頁的 body 沒有專屬 class，
+ * 用「內容裡有 tab」判斷，只縮這三頁的上方 */
+.site-content:has(> .site-main > .mi-tabs) { padding-top: 2.4rem; }
+@media (max-width: 767px) {
+    .site-content:has(> .site-main > .mi-tabs) { padding-top: 1.6rem; }
+    .mi-tabs { margin-bottom: 20px; }
+    .mi-tab { min-width: 88px; padding: 7px 18px; font-size: 1.6rem; }
+}
 
 /* ── 碎念的時間線（NotesTab.swift 的 NoteEntryView） */
 .mi-timeline { max-width: 600px; margin: 0 auto; padding: 0 16px; }

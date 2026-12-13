@@ -1,0 +1,10 @@
+{{!--
+    碎念、書摘、語錄上方的切換（midori-ios 碎念分頁的 segmented picker）。header 只有一個「碎念」入口，
+    三種在這裡切換，讀起來是一個地方（溪流），不是三個並排的分類。用法：{{> "midori-tabs" current="books"}}
+    網址照 ghost-ops 的 config/routes.yaml（/streams/...）。
+--}}
+<nav class="mi-tabs" aria-label="碎念、書摘、語錄">
+    <a class="mi-tab" href="{{@site.url}}/streams/notes/"{{#match current "=" "notes"}} aria-current="page"{{/match}}>碎念</a>
+    <a class="mi-tab" href="{{@site.url}}/streams/books/"{{#match current "=" "books"}} aria-current="page"{{/match}}>書摘</a>
+    <a class="mi-tab" href="{{@site.url}}/streams/quotes/"{{#match current "=" "quotes"}} aria-current="page"{{/match}}>語錄</a>
+</nav>

@@ -1,0 +1,21 @@
+{{!--
+    書摘、語錄的列表（books.hbs、quotes.hbs 共用）。照 midori-ios 的列（ReaderView.swift 的 PostRow）：
+    書名（人名）、摘要兩行（書摘是後台填的「作者：…」）、日期，右邊縮圖。沒有特色圖片就用內文第一張圖
+    （sections.js 從 <template> 裡拿，不會先載入內文的圖）。
+--}}
+<div class="mi-rows">
+    {{#foreach posts}}
+        <a class="mi-row {{post_class}}" href="{{url}}">
+            <div class="mi-row-text">
+                <h2 class="mi-row-title">{{title}}</h2>
+                <p class="mi-row-excerpt">{{excerpt characters="160"}}</p>
+                <div class="mi-row-date">{{date published_at format="YYYY-MM-DD"}}</div>
+            </div>
+            {{#if feature_image}}
+                <img class="mi-row-thumb" src="{{feature_image}}" alt="" loading="lazy">
+            {{else}}
+                <template class="mi-row-content">{{content}}</template>
+            {{/if}}
+        </a>
+    {{/foreach}}
+</div>

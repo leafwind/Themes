@@ -1,12 +1,13 @@
 {{!< default}}
 {{!--
-    碎念的時間線（ghost-ops 的 config/routes.yaml 的 /notes/）。照 midori-ios 的時間線（NotesTab.swift）：
+    碎念的時間線（ghost-ops 的 config/routes.yaml 的 /streams/notes/）。照 midori-ios 的時間線（NotesTab.swift）：
     大頭貼、名字、相對時間，內文最多 6 行加「顯示更多」，照片在內文下面，分享。點一則打開那一篇。
     相對時間、6 行、照片的排法由 assets/midori/sections.js 處理；沒有 JS 的時候是全文、照片在原位。
     收藏只在 app 裡（存在手機上），網站沒有。
 --}}
 <link rel="stylesheet" href="{{asset "midori/sections.css"}}">
 <main class="site-main">
+    {{> "midori-tabs" current="notes"}}
     <div class="mi-timeline">
         {{#foreach posts}}
             <article class="mi-note {{post_class}}" data-url="{{url}}">

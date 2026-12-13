@@ -55,7 +55,8 @@ sed -i '' 's/\.u-placeholder\.horizontal:before{padding-bottom:50%}/.u-placehold
 
 # ── fix 6: 碎念、書摘、語錄（routes.yaml 在 ghost-ops/config）
 # 長相照 midori-ios（2026-12-13 起網站和 app 一致）：碎念是推特樣式的時間線（notes.hbs），書摘、語錄的
-# 列表是 app 的列（sections.hbs），單篇碎念是大頭貼加時間、不畫標題（partials/midori-note.hbs），單篇書摘、
+# 列表是 app 的列（books.hbs、quotes.hbs，共用 partials/midori-rows.hbs），三頁上方有 app 的 segmented 切換（partials/midori-tabs.hbs，
+# 2026-12-14：網址在 /streams/ 底下，header 只放一個「碎念」入口），單篇碎念是大頭貼加時間、不畫標題（partials/midori-note.hbs），單篇書摘、
 # 語錄的日期標題、分隔線、引用和出處有自己的樣式。新檔案都在 repo 根目錄的 midori-dawn/，這裡整包複製
 # 進 dawn，上游的檔案只動 post.hbs、related-posts.hbs、author.hbs 各一行。樣式和行為在
 # midori-dawn/assets/midori/（不經過 build）。三種都不出現在延伸閱讀和作者頁（首頁靠 routes.yaml 排除）。

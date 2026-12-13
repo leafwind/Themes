@@ -1,0 +1,9 @@
+{{!< default}}
+{{!-- 書摘的列表（ghost-ops 的 config/routes.yaml 的 /streams/books/）。列的長相在 partials/midori-rows.hbs --}}
+<link rel="stylesheet" href="{{asset "midori/sections.css"}}">
+<main class="site-main">
+    {{> "midori-tabs" current="books"}}
+    {{> "midori-rows"}}
+    {{pagination}}
+</main>
+<script src="{{asset "midori/sections.js"}}" defer></script>
