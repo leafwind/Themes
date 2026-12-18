@@ -5,6 +5,7 @@
     {{#post}}
         {{#has tag="#notes"}}{{> "midori-note"}}{{else}}{{> "content" width="wide"}}{{/has}}
         {{#has tag="#notes,#books,#quotes"}}<link rel="stylesheet" href="{{asset "midori/sections.css"}}"><script src="{{asset "midori/sections.js"}}" defer></script>{{/has}}
+        {{#has tag="#notes,#books,#quotes"}}{{else}}<link rel="stylesheet" href="{{asset "midori/reader.css"}}"><script src="{{asset "midori/reader.js"}}" data-title="{{title}}" data-url="{{url absolute="true"}}" data-paid="{{#match visibility "public"}}{{else}}1{{/match}}" defer></script>{{/has}}
     {{/post}}
 
     {{#if @custom.show_related_posts}}

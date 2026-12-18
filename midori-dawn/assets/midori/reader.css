@@ -1,0 +1,142 @@
+/*
+ * 一般文章頁的文章結構和引用卡片（reader.js）。不經過主題的 build，用 {{asset}} 引入。
+ * 顏色用 dawn 的變數，深色模式跟著主題；主色用網站的 accent（--brand-color）。
+ */
+
+/* ── 文章結構：內文右邊放得下時是小地圖（reader.js 照內文欄的實際右緣算，放得下時 html 有
+ * .mi-outline-map，left、width 由 JS 給），放不下是右下角的按鈕，點開是下面滑出的目錄（.mi-outline-list） */
+.mi-outline-list { margin: 0; padding: 0; list-style: none; }
+.mi-outline-list li { margin: 0; }
+.mi-outline-list a {
+    position: relative; display: block; padding: 6px 0 6px 18px;
+    font-size: 1.4rem; line-height: 1.45; color: var(--secondary-text-color);
+    transition: color 0.2s;
+}
+.mi-outline-list a span {
+    display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden;
+}
+/* 左邊的線：長度和這段的字數成比例（app 結構膠囊上的線），目前這段是主色 */
+.mi-outline-list a::before {
+    content: ""; position: absolute; left: 0; top: 50%; transform: translateY(-50%);
+    width: 3px; height: calc(8px + 14px * var(--mi-share, 0.5)); border-radius: 2px;
+    background: var(--light-gray-color); transition: background 0.2s;
+}
+.mi-outline-list a:hover { opacity: 1; color: var(--primary-text-color); }
+.mi-outline-list a[aria-current] { color: var(--primary-text-color); font-weight: 600; }
+.mi-outline-list a[aria-current]::before { background: var(--brand-color); }
+
+/* ── 小地圖（reader.js 的 drawMap）：每行字一條線、圖片是縮圖，方框是目前的畫面 */
+.mi-minimap {
+    position: fixed; top: 100px; z-index: 50; display: none;
+    cursor: grab; user-select: none; -webkit-user-select: none; touch-action: none;
+    opacity: 0; visibility: hidden; transition: opacity 0.25s, visibility 0.25s;
+}
+.mi-outline-map .mi-minimap { display: block; }
+.mi-minimap.is-visible { opacity: 1; visibility: visible; }
+.mi-minimap.is-dragging { cursor: grabbing; }
+.mi-minimap { overflow: hidden; }
+.mi-minimap-track { position: relative; will-change: transform; }
+.mi-minimap-track canvas { display: block; }
+.mi-minimap-label {
+    position: absolute; left: 0; max-width: 100%; transform: translateY(-50%);
+    padding: 1px 4px; border-radius: 3px; background: var(--white-color);
+    font-size: 1.3rem; line-height: 1.35; color: var(--primary-text-color); opacity: 0.7;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis; pointer-events: none;
+}
+.mi-minimap-label.is-current { opacity: 1; font-weight: 700; }
+.mi-minimap-frame {
+    position: absolute; left: 0; right: 0; border-radius: 3px;
+    background: color-mix(in srgb, var(--brand-color) 12%, transparent);
+    box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--brand-color) 70%, transparent);
+    pointer-events: none;
+}
+
+/* ── 窄螢幕：右下角的按鈕 */
+.mi-outline-button {
+    position: fixed; right: 16px; bottom: calc(20px + env(safe-area-inset-bottom)); z-index: 80;
+    display: none; width: 48px; height: 48px; padding: 0; border: 0; border-radius: 50%;
+    align-items: center; justify-content: center;
+    background: color-mix(in srgb, var(--white-color) 82%, transparent);
+    -webkit-backdrop-filter: blur(12px) saturate(1.6); backdrop-filter: blur(12px) saturate(1.6);
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.15), 0 0 0 0.5px rgba(0, 0, 0, 0.08);
+    color: var(--primary-text-color); cursor: pointer;
+    opacity: 0; visibility: hidden; transition: opacity 0.25s, visibility 0.25s;
+}
+.mi-outline-button svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
+.mi-outline-button.is-visible { opacity: 1; visibility: visible; }
+.mi-outline-button.is-visible.is-scrolling { opacity: 0; }
+html:not(.mi-outline-map) .mi-outline-button { display: flex; }
+
+/* ── 從下面滑出的面板（目錄、引用卡片共用） */
+.mi-sheet { position: fixed; inset: 0; z-index: 3999; }
+.mi-sheet[hidden] { display: none; }
+.mi-sheet-backdrop {
+    position: absolute; inset: 0; background: rgba(0, 0, 0, 0.35);
+    opacity: 0; transition: opacity 0.25s;
+}
+.mi-sheet.is-open .mi-sheet-backdrop { opacity: 1; }
+.mi-sheet-panel {
+    position: absolute; left: 0; right: 0; bottom: 0; max-height: 65vh; overflow-y: auto;
+    margin: 0 auto; max-width: 600px;
+    padding: 8px 24px calc(24px + env(safe-area-inset-bottom));
+    border-radius: 18px 18px 0 0; background: var(--white-color);
+    box-shadow: 0 -4px 24px rgba(0, 0, 0, 0.15);
+    transform: translateY(100%); transition: transform 0.25s ease-out;
+}
+.mi-sheet.is-open .mi-sheet-panel { transform: none; }
+.mi-sheet-panel::before {
+    content: ""; display: block; width: 36px; height: 5px; margin: 0 auto 12px;
+    border-radius: 3px; background: var(--light-gray-color);
+}
+.mi-sheet-title {
+    margin-bottom: 8px; font-size: 1.3rem; font-weight: 700; letter-spacing: 0.04em;
+    color: var(--secondary-text-color);
+}
+.mi-sheet-panel .mi-outline-list a { padding-top: 10px; padding-bottom: 10px; font-size: 1.6rem; }
+
+/* ── 引用：選字後浮在下面的按鈕 */
+.mi-quote-button {
+    position: absolute; z-index: 90; display: inline-flex; align-items: center; gap: 6px;
+    padding: 8px 14px 8px 12px; border: 0; border-radius: 999px;
+    background: #1a1a1a; color: #fff;
+    font-size: 1.4rem; font-weight: 600; line-height: 1; white-space: nowrap; cursor: pointer;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.2);
+}
+.mi-quote-button[hidden] { display: none; }
+.mi-quote-button svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.theme-dark .mi-quote-button { background: #f2f2f2; color: #1a1a1a; }
+@media (prefers-color-scheme: dark) { html:not(.theme-light) .mi-quote-button { background: #f2f2f2; color: #1a1a1a; } }
+
+/* ── 引用卡片的預覽 */
+.mi-quote-panel {
+    position: absolute; left: 50%; top: 50%; width: min(400px, calc(100vw - 32px));
+    padding: 16px; border-radius: 18px; background: var(--white-color);
+    box-shadow: 0 8px 40px rgba(0, 0, 0, 0.25);
+    transform: translate(-50%, -46%); opacity: 0; transition: transform 0.25s ease-out, opacity 0.25s;
+}
+.mi-sheet.is-open .mi-quote-panel { transform: translate(-50%, -50%); opacity: 1; }
+.mi-quote-preview {
+    display: flex; align-items: center; justify-content: center;
+    aspect-ratio: 4 / 5; max-height: calc(100vh - 180px); margin: 0 auto;
+    border-radius: 10px; overflow: hidden; background: var(--lighter-gray-color);
+}
+.mi-quote-preview img { display: block; width: 100%; height: 100%; object-fit: contain; }
+.mi-quote-loading { font-size: 1.4rem; color: var(--secondary-text-color); }
+.mi-quote-note { margin: 10px 0 0; font-size: 1.3rem; line-height: 1.5; color: var(--secondary-text-color); text-align: center; }
+.mi-quote-actions { display: flex; gap: 8px; margin-top: 14px; }
+.mi-quote-actions button {
+    flex: 1; padding: 11px 0; border: 0; border-radius: 10px;
+    font-size: 1.5rem; font-weight: 600; cursor: pointer;
+    background: var(--lighter-gray-color); color: var(--primary-text-color);
+}
+.mi-quote-actions button[hidden] { display: none; }
+.mi-quote-actions button:disabled { opacity: 0.4; cursor: default; }
+/* 主要的那顆（能分享就是分享，不然是下載）用深底白字：網站的主色太淺，白字讀不清楚 */
+.mi-quote-actions .mi-quote-share,
+.mi-quote-actions .mi-quote-download:has(+ .mi-quote-share[hidden]) { background: #1a1a1a; color: #fff; }
+.theme-dark .mi-quote-actions .mi-quote-share,
+.theme-dark .mi-quote-actions .mi-quote-download:has(+ .mi-quote-share[hidden]) { background: #f2f2f2; color: #1a1a1a; }
+@media (prefers-color-scheme: dark) {
+    html:not(.theme-light) .mi-quote-actions .mi-quote-share,
+    html:not(.theme-light) .mi-quote-actions .mi-quote-download:has(+ .mi-quote-share[hidden]) { background: #f2f2f2; color: #1a1a1a; }
+}
