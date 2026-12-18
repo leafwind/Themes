@@ -85,4 +85,22 @@ if ! grep -q '#notes,#books' "$DAWN_DIR/author.hbs"; then
         "$DAWN_DIR/author.hbs"
 fi
 
+# ── fix 7: 一般文章頁的文章結構和引用卡片（2026-12-19，照 midori-ios 的結構膠囊和引用卡片）。文章結構在
+# 內文右邊放得下時是小地圖（每行字一條線、圖片是縮圖、可以拖），手機是右下角的按鈕加下面滑出的目錄
+# 檔案是 midori-dawn/assets/midori/reader.js、reader.css（fix 6 已經整包複製進來），這裡只在 post.hbs
+# 加載入的那一行。碎念、書摘、語錄不載入。標題、網址、是不是付費文章從 data-* 給 JS：卡片上要印標題和
+# 網址，付費文章的引用最多 100 字（同 app 的 QuoteText.paidLimit）。
+# 卡片的字型在 midori-dawn/assets/midori/card-font/，自己提供，不向 Google Fonts 要（為什麼寫在 card-font.css 開頭）。
+echo ">>> fix 7: 文章結構和引用卡片（reader.js）"
+if ! grep -q 'midori/reader.js' "$DAWN_DIR/post.hbs"; then
+    sed -i '' '/midori\/sections.js/a\
+        {{#has tag="#notes,#books,#quotes"}}{{else}}<link rel="stylesheet" href="{{asset "midori/reader.css"}}"><script src="{{asset "midori/reader.js"}}" data-title="{{title}}" data-url="{{url absolute="true"}}" data-paid="{{#match visibility "public"}}{{else}}1{{/match}}" defer></script>{{/has}}
+' "$DAWN_DIR/post.hbs"
+fi
+# 錨點是 fix 6 載入 sections.js 的那一行：那行改了的話 sed 什麼都不插、腳本照樣跑完，所以這裡確認真的有
+if ! grep -q 'midori/reader.js' "$DAWN_DIR/post.hbs"; then
+    echo "!!! fix 7: post.hbs 找不到 sections.js 那一行，reader.js 沒有插進去。改這一段的錨點" >&2
+    exit 1
+fi
+
 echo ">>> 完成"
