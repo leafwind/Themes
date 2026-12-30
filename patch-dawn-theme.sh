@@ -103,4 +103,42 @@ if ! grep -q 'midori/reader.js' "$DAWN_DIR/post.hbs"; then
     exit 1
 fi
 
+# ── fix 8: 付費牆文案（2026-12-29）。講清楚月費讀得到多少篇、可以只訂一個月，降低「又多一個訂閱」的顧慮。
+# 篇數和價格是寫死的，改價或篇數差很多時，這裡和 Ghost 後台的方案說明、訂閱視窗要一起改。
+# 標題寫「付費會員」不只寫「會員」：登入的免費會員也會看到這段。
+# 實踐、隨筆的標題照各自的定位寫（分類說明在 Ghost 後台）。{{#has}} 比對的是標籤名稱，分類改名這裡要跟著改。
+# 寫「包含」而不是「接下來是」：公開的部分本來就有一些想法和對話，不是付費後才開始。
+# 沒有公開預覽的文章（html 是空的）用一般的標題。
+# 說明要留在 section.single-cta 裡面：midori-ios 靠拿掉整個區塊，讓 app 裡不出現價格和購買入口（App Store 3.1.1）。
+# text-wrap: balance：手機寬度下，最後一個字會單獨掉到第二行。
+# 標題用 keep-all 加 <wbr>：只在「內容」後面換行，不會把「包含」拆成兩行；螢幕太窄放不下才由 anywhere 硬斷。
+# 間距用 inline style：為了一行字改編譯後的 screen.css，追上游時會多一個衝突點。
+echo ">>> fix 8: 付費牆文案"
+sed -i '' 's|^        <h2 class="single-cta-title">{{t "This post is for paying subscribers only"}}</h2>$|        <h2 class="single-cta-title" style="text-wrap: balance; word-break: keep-all; overflow-wrap: anywhere">{{#if html}}{{#has tag="實踐"}}接下來的付費內容<wbr>包含我怎麼想、怎麼做{{else}}{{#has tag="隨筆"}}接下來的付費內容<wbr>包含我跟自己的對話{{else}}接下來的內容<wbr>是付費會員專屬{{/has}}{{/has}}{{else}}接下來的內容<wbr>是付費會員專屬{{/if}}</h2>\
+        <p class="midori-cta-text" style="margin: -1.5rem 0 3rem; text-wrap: balance">每月 NT$149 就可以讀全站超過 160 篇文章，只訂一個月再取消也沒關係。</p>|' \
+    "$DAWN_DIR/partials/content-cta.hbs"
+if ! grep -q 'midori-cta-text' "$DAWN_DIR/partials/content-cta.hbs"; then
+    echo "!!! fix 8: content-cta.hbs 找不到付費會員的標題那一行，文案沒有換掉。改這一段的 sed" >&2
+    exit 1
+fi
+# 訂閱按鈕用 header「訂閱」的樣式（綠底）：dawn 原本是 11px 的外框按鈕，比單篇購買的連結還不顯眼。
+sed -i '' 's|class="button single-cta-button"|class="gh-btn gh-primary-btn single-cta-button"|' "$DAWN_DIR/partials/content-cta.hbs"
+if ! grep -q 'gh-primary-btn single-cta-button' "$DAWN_DIR/partials/content-cta.hbs"; then
+    echo "!!! fix 8: content-cta.hbs 找不到 single-cta-button，訂閱按鈕沒有換樣式。改這一段的 sed" >&2
+    exit 1
+fi
+# 單篇那行的字級要 !important：站台的 Code injection 把 .gh-content p 設成 18px !important。
+# 單篇購買：Stripe 的 Payment Link，所有付費文章共用同一個價格（50 TWD、250 JPY、1.5 USD，結帳頁依讀者所在地顯示），收到付款後人工寄 PDF。買的是哪篇靠結帳頁的
+# 自訂欄位（讀者自己填），client_reference_id 只會送到 webhook，先帶著給以後自動化用。也要留在 section 裡面，理由同上。
+if ! grep -q 'midori-cta-single' "$DAWN_DIR/partials/content-cta.hbs"; then
+    sed -i '' 's|^</section>$|    {{#has visibility="paid"}}\
+        <p class="midori-cta-single" style="margin: 2rem 0 0; font-size: 1.4rem !important; text-wrap: balance">只想讀這篇？<a href="https://buy.stripe.com/28E5kDf3jf5I747goBc3m00?client_reference_id={{slug}}" target="_blank" rel="noopener">NT$50 單篇購買</a>，PDF 會在 24 小時內寄到你的信箱。</p>\
+    {{/has}}\
+</section>|' "$DAWN_DIR/partials/content-cta.hbs"
+fi
+if ! grep -q 'midori-cta-single' "$DAWN_DIR/partials/content-cta.hbs"; then
+    echo "!!! fix 8: content-cta.hbs 找不到 </section> 那一行，單篇購買沒有插進去。改這一段的 sed" >&2
+    exit 1
+fi
+
 echo ">>> 完成"

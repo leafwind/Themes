@@ -2,7 +2,8 @@
 
 <section class="single-cta">
     {{#has visibility="paid"}}
-        <h2 class="single-cta-title">{{t "This post is for paying subscribers only"}}</h2>
+        <h2 class="single-cta-title" style="text-wrap: balance; word-break: keep-all; overflow-wrap: anywhere">{{#if html}}{{#has tag="實踐"}}接下來的付費內容<wbr>包含我怎麼想、怎麼做{{else}}{{#has tag="隨筆"}}接下來的付費內容<wbr>包含我跟自己的對話{{else}}接下來的內容<wbr>是付費會員專屬{{/has}}{{/has}}{{else}}接下來的內容<wbr>是付費會員專屬{{/if}}</h2>
+        <p class="midori-cta-text" style="margin: -1.5rem 0 3rem; text-wrap: balance">每月 NT$149 就可以讀全站超過 160 篇文章，只訂一個月再取消也沒關係。</p>
     {{/has}}
     {{#has visibility="members"}}
         <h2 class="single-cta-title">{{t "This post is for subscribers only"}}</h2>
@@ -11,10 +12,13 @@
         <h2 class="single-cta-title">{{{t "This post is for subscribers on the {tiers} only" tiers=(tiers separator=", " lastSeparator=(t " and "))}}}</h2>
     {{/has}}
     {{#if @member}}
-        <button class="button single-cta-button" data-portal="account/plans">{{t "Upgrade now"}}</button>
+        <button class="gh-btn gh-primary-btn single-cta-button" data-portal="account/plans">{{t "Upgrade now"}}</button>
     {{else}}
-        <button class="button single-cta-button" data-portal="signup">{{t "Subscribe now"}}</button>
+        <button class="gh-btn gh-primary-btn single-cta-button" data-portal="signup">{{t "Subscribe now"}}</button>
         <br>
         <button class="button-text single-cta-footer" data-portal="signin">{{t "Already have an account?"}} {{t "Sign in"}}</button>
     {{/if}}
+    {{#has visibility="paid"}}
+        <p class="midori-cta-single" style="margin: 2rem 0 0; font-size: 1.4rem !important; text-wrap: balance">只想讀這篇？<a href="https://buy.stripe.com/28E5kDf3jf5I747goBc3m00?client_reference_id={{slug}}" target="_blank" rel="noopener">NT$50 單篇購買</a>，PDF 會在 24 小時內寄到你的信箱。</p>
+    {{/has}}
 </section>
