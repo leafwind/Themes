@@ -32,6 +32,8 @@
                 </div>
             {{/if}}
 
+            {{#is "post"}}{{> "midori-lang"}}{{/is}}
+
             <div class="gh-meta-share">
                 <a href="#/share" class="gh-button-share">{{t "Share"}} {{> "icons/share"}}</a>
             </div>
@@ -48,13 +50,13 @@
     <footer class="single-footer">
 
         <div class="single-footer-left">
-        {{#prev_post}}
+        {{#has tag="#en"}}{{else}}{{#prev_post}}{{#has tag="#en"}}{{#prev_post}}{{> "midori-prev"}}{{/prev_post}}{{else}}
             <div class="navigation navigation-previous">
                 <a class="navigation-link" href="{{url}}" aria-label="{{t "Previous post"}}">
                     {{> "icons/arrow-left"}}
                 </a>
             </div>
-        {{/prev_post}}
+        {{/has}}{{/prev_post}}{{/has}}
         </div>
 
         <div class="single-footer-middle">
@@ -75,13 +77,13 @@
         </div>
 
         <div class="single-footer-right">
-        {{#next_post}}
+        {{#has tag="#en"}}{{else}}{{#next_post}}{{#has tag="#en"}}{{#next_post}}{{> "midori-next"}}{{/next_post}}{{else}}
             <div class="navigation navigation-next">
                 <a class="navigation-link" href="{{url}}" aria-label="{{t "Next post"}}">
                     {{> "icons/arrow-right"}}
                 </a>
             </div>
-        {{/next_post}}
+        {{/has}}{{/next_post}}{{/has}}
         </div>
 
     </footer>

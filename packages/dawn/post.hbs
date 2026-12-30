@@ -9,7 +9,7 @@
     {{/post}}
 
     {{#if @custom.show_related_posts}}
-        {{#post}}{{#has tag="#notes,#books,#quotes"}}{{else}}{{> "related-posts" post=this}}{{/has}}{{/post}}
+        {{#post}}{{#has tag="#notes,#books,#quotes,#en"}}{{else}}{{> "related-posts" post=this}}{{/has}}{{/post}}
     {{/if}}
 
     {{#post}}

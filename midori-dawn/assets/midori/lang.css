@@ -1,0 +1,18 @@
+/* 語言切換（partials/midori-lang.hbs）。長相同碎念三頁的 segmented 切換（sections.css 的 .mi-tabs），小一號 */
+.mi-lang {
+    display: flex; width: fit-content; margin: 20px auto 0; padding: 3px;
+    border-radius: 10px; background: var(--lighter-gray-color);
+}
+.mi-lang a {
+    min-width: 84px; padding: 6px 16px; border-radius: 7px; text-align: center;
+    font-size: 1.4rem; font-weight: 600; line-height: 1.4; color: var(--secondary-text-color);
+}
+.mi-lang a:hover { opacity: 1; color: var(--primary-text-color); }
+.mi-lang a[aria-current] {
+    background: var(--white-color); color: var(--primary-text-color);
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12), 0 1px 1px rgba(0, 0, 0, 0.04);
+}
+.theme-dark .mi-lang a[aria-current] { background: var(--light-gray-color); }
+@media (prefers-color-scheme: dark) {
+    html:not(.theme-light) .mi-lang a[aria-current] { background: var(--light-gray-color); }
+}

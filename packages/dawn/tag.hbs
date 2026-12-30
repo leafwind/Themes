@@ -26,7 +26,7 @@
 
     <div class="post-feed gh-feed gh-canvas">
         {{#foreach posts}}
-            {{> "loop"}}
+            {{#has tag="#en"}}{{else}}{{> "loop"}}{{/has}}
         {{/foreach}}
     </div>
 

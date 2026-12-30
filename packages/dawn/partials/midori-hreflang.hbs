@@ -1,0 +1,8 @@
+{{!-- 告訴搜尋引擎這兩篇是同一篇的兩種語言，兩邊要互相指。配對的規則在 midori-lang.hbs --}}
+{{#has tag="#en"}}
+    <link rel="alternate" hreflang="{{@site.locale}}" href="{{@site.url}}/{{> "midori-base-slug"}}/">
+    <link rel="alternate" hreflang="en" href="{{@site.url}}/en/{{slug}}/">
+{{else}}{{#get "posts" filter="slug:'{{slug}}-en'+tag:hash-en" fields="id,slug" limit="1" as |english|}}{{#foreach english visibility="all"}}
+    <link rel="alternate" hreflang="{{@site.locale}}" href="{{@site.url}}/{{> "midori-base-slug"}}/">
+    <link rel="alternate" hreflang="en" href="{{@site.url}}/en/{{slug}}/">
+{{/foreach}}{{/get}}{{/has}}

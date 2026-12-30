@@ -1,0 +1,22 @@
+{{!--
+    標題下面的「中文 / English」切換（2026-12-30）。中英文是兩篇獨立的 Ghost 文章，各有自己的付費牆，權限各自由
+    Ghost 判斷。配對靠約定：英文版加內部標籤 #en，slug 是中文版的加 -en，網址 /en/<slug>/（ghost-ops 的
+    config/routes.yaml）。英文版發佈了，中文版的按鈕才會出現，中文版不用改。
+--}}
+{{#has tag="#en"}}
+<link rel="stylesheet" href="{{asset "midori/lang.css"}}">
+<nav class="mi-lang" aria-label="語言 / Language">
+    <a href="{{@site.url}}/{{> "midori-base-slug"}}/" lang="{{@site.locale}}" hreflang="{{@site.locale}}">中文</a>
+    <a href="{{@site.url}}/en/{{slug}}/" lang="en" hreflang="en" aria-current="page">English</a>
+</nav>
+{{else}}
+{{!-- get 區塊裡讀不到這篇自己的欄位，所以兩個連結都從查到的英文版推。visibility="all" 不能省：只取 id、slug 時
+     foreach 不認得這是文章，會把付費文章濾掉 --}}
+{{#get "posts" filter="slug:'{{slug}}-en'+tag:hash-en" fields="id,slug" limit="1" as |english|}}{{#foreach english visibility="all"}}
+<link rel="stylesheet" href="{{asset "midori/lang.css"}}">
+<nav class="mi-lang" aria-label="語言 / Language">
+    <a href="{{@site.url}}/{{> "midori-base-slug"}}/" lang="{{@site.locale}}" hreflang="{{@site.locale}}" aria-current="page">中文</a>
+    <a href="{{@site.url}}/en/{{slug}}/" lang="en" hreflang="en">English</a>
+</nav>
+{{/foreach}}{{/get}}
+{{/has}}

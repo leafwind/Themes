@@ -1,0 +1,1 @@
+{{!-- 英文版的 slug 去掉結尾的 -en，就是中文版的 slug。用 -en 切開再接回去：split 會丟掉結尾的空字串，中間的 -en（engineer）接得回來 --}}{{#split slug separator="-en"}}{{#foreach this}}{{#unless @first}}-en{{/unless}}{{this}}{{/foreach}}{{/split}}

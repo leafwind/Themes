@@ -141,4 +141,48 @@ if ! grep -q 'midori-cta-single' "$DAWN_DIR/partials/content-cta.hbs"; then
     exit 1
 fi
 
+# ── fix 9: 文章的英文版（2026-12-30）。中英文是兩篇文章，標題下面有切換按鈕，讀起來像同一篇。配對的約定寫在
+# midori-dawn/partials/midori-lang.hbs 開頭。試過同一篇裡放兩種語言、用 JS 切換，不採用：付費牆只能有一個，
+# 編輯時會變成中英中英交錯。
+# 英文版不出現在延伸閱讀、作者頁、標籤頁（首頁和主 RSS 靠 routes.yaml），自己也不推中文的延伸閱讀。
+# 上下篇：鄰居是英文版時跳過它再往前（後）一篇，中文讀者才不會被帶到英文版；英文版自己不顯示上下篇。
+echo ">>> fix 9: 英文版（midori-lang）"
+CONTENT="$DAWN_DIR/partials/content.hbs"
+if ! grep -q 'midori-lang' "$CONTENT"; then
+    sed -i '' 's|^            <div class="gh-meta-share">$|            {{#is "post"}}{{> "midori-lang"}}{{/is}}\
+\
+            <div class="gh-meta-share">|' "$CONTENT"
+fi
+if ! grep -q 'midori-hreflang' "$DAWN_DIR/default.hbs"; then
+    sed -i '' 's|^    {{ghost_head}}$|    {{ghost_head}}\
+    {{#is "post"}}{{#post}}{{> "midori-hreflang"}}{{/post}}{{/is}}|' "$DAWN_DIR/default.hbs"
+fi
+sed -i '' 's| lang="{{@site.locale}}">$| lang="{{#post}}{{#has tag="#en"}}en{{else}}{{@site.locale}}{{/has}}{{else}}{{@site.locale}}{{/post}}">|' "$DAWN_DIR/default.hbs"
+for dir in prev next; do
+    if ! grep -q "{{#has tag=\"#en\"}}{{#${dir}_post}}" "$CONTENT"; then
+        # 連結那一段原封不動留著給一般的鄰居用；跳過英文版時用 midori-prev、midori-next 畫一樣的連結
+        sed -i '' "s|^        {{#${dir}_post}}\$|        {{#has tag=\"#en\"}}{{else}}{{#${dir}_post}}{{#has tag=\"#en\"}}{{#${dir}_post}}{{> \"midori-${dir}\"}}{{/${dir}_post}}{{else}}|; s|^        {{/${dir}_post}}\$|        {{/has}}{{/${dir}_post}}{{/has}}|" "$CONTENT"
+    fi
+done
+sed -i '' 's|+tag:-\[hash-notes,hash-books,hash-quotes\]"|+tag:-[hash-notes,hash-books,hash-quotes,hash-en]"|' "$DAWN_DIR/partials/related-posts.hbs"
+sed -i '' 's|{{#has tag="#notes,#books,#quotes"}}{{else}}{{> "related-posts" post=this}}|{{#has tag="#notes,#books,#quotes,#en"}}{{else}}{{> "related-posts" post=this}}|' "$DAWN_DIR/post.hbs"
+sed -i '' 's|{{#has tag="#notes,#books,#quotes"}}{{else}}{{> "loop"}}|{{#has tag="#notes,#books,#quotes,#en"}}{{else}}{{> "loop"}}|' "$DAWN_DIR/author.hbs"
+sed -i '' 's|^            {{> "loop"}}$|            {{#has tag="#en"}}{{else}}{{> "loop"}}{{/has}}|' "$DAWN_DIR/tag.hbs"
+# 上游改了錨點那一行的話 sed 不會報錯，所以逐項確認
+while IFS='|' read -r file text; do
+    grep -qF "$text" "$DAWN_DIR/$file" || { echo "!!! fix 9: $file 沒有改到（找不到 $text）。改這一段的 sed" >&2; exit 1; }
+done <<'CHECKS'
+partials/content.hbs|{{> "midori-lang"}}
+partials/content.hbs|{{> "midori-prev"}}
+partials/content.hbs|{{> "midori-next"}}
+partials/content.hbs|{{/has}}{{/prev_post}}{{/has}}
+partials/content.hbs|{{/has}}{{/next_post}}{{/has}}
+default.hbs|{{> "midori-hreflang"}}
+default.hbs|{{#has tag="#en"}}en{{else}}
+partials/related-posts.hbs|hash-quotes,hash-en]
+post.hbs|#quotes,#en"}}{{else}}{{> "related-posts"
+author.hbs|#quotes,#en"}}{{else}}{{> "loop"
+tag.hbs|{{#has tag="#en"}}{{else}}{{> "loop"
+CHECKS
+
 echo ">>> 完成"
